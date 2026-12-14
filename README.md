@@ -192,3 +192,39 @@ local AI models.
 ## Author
 
 Personal AI Engineering Project
+
+## V3 — Automated Story Quality Control
+
+AI Story Studio V3 introduces an automated quality control and self-correction workflow for locally generated stories.
+
+### New Features
+
+- Character-level N-gram analysis
+- Automated repetition detection
+- Repetition-based quality scoring
+- Configurable quality thresholds
+- Automatic retry mechanism
+- Best candidate selection
+- Error recovery during story refinement
+- Execution history and quality reports
+- Pipeline exit codes
+- Automated testing using Pytest and Mocking
+
+### Testing
+
+Run the automated test suite:
+
+```bash
+python -m pytest tests/ -v
+```
+
+### Current Limitations
+
+- The quality score measures textual repetition rather than overall storytelling quality.
+- Thai narration quality depends on the selected local language model.
+- Stories that fail the quality gate require additional review.
+- Image, voice, subtitle, and video generation are planned for future versions.
+
+### Development Status
+
+V3 implements the story generation, review, editing, and automated quality control pipeline.

@@ -15,3 +15,7 @@ TEMPERATURE = 0.4
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 OUTPUT_DIR = BASE_DIR / "outputs"
+
+QUALITY_THRESHOLD = 80
+MAX_RETRIES = 3
+
