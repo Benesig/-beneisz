@@ -1,0 +1,26 @@
+# Python Environment
+.venv/
+venv/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets
+.env
+.env.*
+
+# Generated Outputs
+outputs/
+
+# AI Models
+*.gguf
+*.safetensors
+*.ckpt
+
+# IDE Settings
+.vscode/
+
+# Logs
+*.log
