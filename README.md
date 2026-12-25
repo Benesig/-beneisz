@@ -218,7 +218,7 @@ Run the automated test suite:
 python -m pytest tests/ -v
 ```
 
-### Current Limitations
+### Current Limitationsฟ
 
 - The quality score measures textual repetition rather than overall storytelling quality.
 - Thai narration quality depends on the selected local language model.
@@ -228,3 +228,117 @@ python -m pytest tests/ -v
 ### Development Status
 
 V3 implements the story generation, review, editing, and automated quality control pipeline.
+
+# AI Story Studio
+
+**A Local LLM-Based Multi-Agent Content Generation System**
+
+Version: v0.4.0
+
+## Overview
+
+AI Story Studio is a modular AI-powered content generation system designed to automate the production of short-form storytelling videos using local AI models.
+
+The project combines LLM-based agents, deterministic Python algorithms, structured JSON outputs, automated testing, and human-in-the-loop review.
+
+The long-term goal is to generate complete short-form videos, including narration, images, subtitles, audio, and automated video assembly.
+
+## Current Features
+
+### Story Generation
+
+- Thai horror story generation using Ollama
+- Reviewer and Editor agents
+- Structured JSON output
+- Automated repetition detection
+- Quality gates and retry mechanisms
+- Best-candidate selection and error recovery
+
+### Visual Planning
+
+- Character Designer Agent
+- Visual Bible for characters, props, and locations
+- Storyboard Agent
+- Scene duration normalization
+- Storyboard structural validation
+- Entity reference validation
+- Automated image prompt construction
+- Modular visual pipeline orchestration
+
+### Experimental Features
+
+- Scene-level repetition detection
+- Targeted scene revision
+- Revision validation and safe data merging
+- Repetition regression analysis
+
+Targeted revision is currently experimental and is not integrated into the production retry pipeline.
+
+### Testing
+
+- Unit testing with pytest
+- Integration testing with mocked LLM responses
+- Real local LLM pipeline testing
+- Data integrity verification
+- Human-in-the-loop visual correction
+
+Current automated test results: 40/40 passed.
+
+## Technology Stack
+
+- Python
+- Ollama
+- Qwen2.5:7b
+- JSON
+- pytest
+- Git and GitHub
+- FFmpeg — installed for future video assembly
+
+## System Architecture
+
+Story Generation → Review → Editing → Quality Control → Visual Bible → Storyboard → Duration Normalization → Validation → Image Prompts → Human Review
+
+The system separates probabilistic LLM generation from deterministic validation and data processing.
+
+## Installation
+
+1. Clone the repository.
+2. Create and activate a Python virtual environment.
+3. Install dependencies using `pip install -r requirements.txt`.
+4. Install Ollama and download the model using `ollama pull qwen2.5:7b`.
+5. Run the application using `python main.py`.
+
+## Running Tests
+
+Run the automated test suite:
+
+`python -m pytest tests/ -v`
+
+## Current Limitations
+
+- Local LLMs may generate repetitive or unnatural Thai narration.
+- Repetition scores do not measure overall storytelling quality.
+- Storyboard outputs may contain semantic inconsistencies.
+- Character and prop references may require manual correction.
+- Visual outputs require human review.
+- The complete production pipeline has not yet been validated end-to-end.
+- Image, voice, subtitle, and video generation are not implemented yet.
+
+## Development Roadmap
+
+- [x] Environment setup
+- [x] Story generation
+- [x] Reviewer and Editor agents
+- [x] Story quality control
+- [x] Character design and storyboard planning
+- [ ] Local AI image generation with ComfyUI
+- [ ] Voice generation
+- [ ] Subtitle generation
+- [ ] FFmpeg video assembly
+- [ ] Director Agent and memory
+- [ ] Web dashboard
+- [ ] Daily automation
+
+## Project Purpose
+
+This project is developed as a hands-on learning and portfolio project focused on AI engineering, software architecture, Python development, multi-agent workflows, automation, debugging, and automated testing.

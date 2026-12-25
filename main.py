@@ -1,5 +1,6 @@
 
 import json
+
 from datetime import datetime
 
 from agents.story_agent import generate_story
@@ -10,6 +11,8 @@ from config.settings import OUTPUT_DIR
 
 from utils.validator import validate_story
 from utils.retry_controller import improve_until_pass
+
+from pipelines.visual_pipeline import run_visual_pipeline
 
 
 def save_json(data, file_path):
@@ -27,14 +30,12 @@ def save_json(data, file_path):
 def main():
 
     print("=" * 50)
-    print("AI STORY STUDIO V3")
+    print("AI STORY STUDIO V4")
     print("=" * 50)
 
     run_dir = None
 
     try:
-
-        # Create output directory
 
         timestamp = datetime.now().strftime(
             "%Y%m%d_%H%M%S_%f"
@@ -47,9 +48,9 @@ def main():
             exist_ok=True
         )
 
-        # Stage 1: Generate story
+        # Step 1: Story Generation
 
-        print("\n[1/5] Generating story...")
+        print("\n[1/6] Generating story...")
 
         story = generate_story()
 
@@ -60,11 +61,9 @@ def main():
             run_dir / "original_story.json"
         )
 
-        print(f"Title: {story['title']}")
+        # Step 2: Story Review
 
-        # Stage 2: Review story
-
-        print("\n[2/5] Reviewing story...")
+        print("\n[2/6] Reviewing story...")
 
         feedback = review_story(story)
 
@@ -73,9 +72,9 @@ def main():
             encoding="utf-8"
         )
 
-        # Stage 3: Edit story
+        # Step 3: Story Editing
 
-        print("\n[3/5] Editing story...")
+        print("\n[3/6] Editing story...")
 
         edited_story = edit_story(
             story,
@@ -89,17 +88,13 @@ def main():
             run_dir / "edited_story.json"
         )
 
-        # Stage 4: Quality control
+        # Step 4: Quality Control
 
-        print("\n[4/5] Running quality control...")
+        print("\n[4/6] Running quality control...")
 
         result = improve_until_pass(
             edited_story
         )
-
-        # Stage 5: Save results
-
-        print("\n[5/5] Saving results...")
 
         best_story = result["story"]
 
@@ -113,56 +108,86 @@ def main():
             run_dir / "retry_history.json"
         )
 
-        if result["success"]:
+        summary = {
+            "title": best_story["title"],
+            "story_quality_score": result["quality"]["score"],
+            "best_attempt": result["best_attempt"],
+            "story_quality_passed": result["success"],
+            "visual_pipeline_completed": False,
+            "visual_approved": False
+        }
 
-            save_json(
-                best_story,
-                run_dir / "final_story.json"
-            )
+        # Step 5: Quality Gate
 
-            status = "PASS"
+        print("\n[5/6] Checking quality gate...")
 
-        else:
+        if not result["success"]:
 
             save_json(
                 best_story,
                 run_dir / "best_draft.json"
             )
 
-            status = "REVIEW_REQUIRED"
+            summary["status"] = "REVIEW_REQUIRED"
 
-        summary = {
-            "title": best_story["title"],
-            "status": status,
-            "score": result["quality"]["score"],
-            "best_attempt": result["best_attempt"],
-            "success": result["success"]
-        }
+            save_json(
+                summary,
+                run_dir / "run_summary.json"
+            )
+
+            print("Story quality gate: FAIL")
+            print("Visual pipeline skipped.")
+            print(f"Saved to: {run_dir}")
+
+            return 2
+
+        save_json(
+            best_story,
+            run_dir / "final_story.json"
+        )
+
+        summary["status"] = "STORY_GATE_PASSED"
 
         save_json(
             summary,
             run_dir / "run_summary.json"
         )
 
-        # Display final report
+        print("Story quality gate: PASS")
+
+        # Step 6: Visual Pipeline
+
+        print("\n[6/6] Running visual pipeline...")
+
+        visual_result = run_visual_pipeline(
+            best_story,
+            run_dir
+        )
+
+        summary["visual_pipeline_completed"] = True
+
+        summary["visual_result"] = visual_result
+
+        summary["status"] = "VISUAL_REVIEW_REQUIRED"
+
+        save_json(
+            summary,
+            run_dir / "run_summary.json"
+        )
 
         print("\n" + "=" * 50)
         print("FINAL REPORT")
         print("=" * 50)
 
-        print(f"Title: {summary['title']}")
-        print(f"Status: {summary['status']}")
-        print(f"Score: {summary['score']}/100")
-        print(f"Best Attempt: {summary['best_attempt']}")
-
-        for scene in best_story["scenes"]:
-
-            print(f"\nScene {scene['scene_id']}")
-            print(scene["narration"])
+        print(json.dumps(
+            summary,
+            ensure_ascii=False,
+            indent=4
+        ))
 
         print(f"\nSaved to: {run_dir}")
 
-        return 0 if result["success"] else 2
+        return 0
 
     except Exception as error:
 
@@ -175,8 +200,17 @@ def main():
                 encoding="utf-8"
             )
 
+            save_json(
+                {
+                    "status": "ERROR",
+                    "error": str(error)
+                },
+                run_dir / "error_summary.json"
+            )
+
         return 1
 
 
 if __name__ == "__main__":
+
     raise SystemExit(main())

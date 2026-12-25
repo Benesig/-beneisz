@@ -132,3 +132,129 @@ def generate_quality_feedback(result):
     ])
 
     return "\n".join(feedback)
+
+def detect_repetition_locations(story, n=15):
+
+    phrase_locations = {}
+
+    for scene in story["scenes"]:
+
+        scene_id = scene["scene_id"]
+
+        narration = scene["narration"]
+
+        ngrams = set(
+            generate_ngrams(narration, n)
+        )
+
+        for phrase in ngrams:
+
+            if phrase not in phrase_locations:
+
+                phrase_locations[phrase] = set()
+
+            phrase_locations[phrase].add(scene_id)
+
+    repeated = {}
+
+    for phrase, scene_ids in phrase_locations.items():
+
+        if len(scene_ids) > 1:
+
+            repeated[phrase] = sorted(scene_ids)
+
+    return repeated
+
+def create_revision_plan(story, n=15, min_scenes=3):
+
+    repeated = detect_repetition_locations(
+        story,
+        n
+    )
+
+    target_scenes = set()
+
+    issues = []
+
+    for phrase, scene_ids in sorted(repeated.items()):
+
+        if len(scene_ids) < min_scenes:
+
+            continue
+
+        keep_scene = scene_ids[0]
+
+        revise_scenes = scene_ids[1:]
+
+        target_scenes.update(revise_scenes)
+
+        issues.append({
+            "phrase": phrase,
+            "scene_ids": scene_ids,
+            "keep_scene": keep_scene,
+            "revise_scenes": revise_scenes
+        })
+
+    return {
+        "target_scenes": sorted(target_scenes),
+        "total_target_scenes": len(target_scenes),
+        "issues": issues
+    }
+def compare_repetition_issues(
+    original,
+    candidate,
+    n=15,
+    min_scenes=3
+):
+
+    before = detect_repetition_locations(
+        original,
+        n
+    )
+
+    after = detect_repetition_locations(
+        candidate,
+        n
+    )
+
+    before_issues = {
+        phrase: ids
+        for phrase, ids in before.items()
+        if len(ids) >= min_scenes
+    }
+
+    after_issues = {
+        phrase: ids
+        for phrase, ids in after.items()
+        if len(ids) >= min_scenes
+    }
+
+    before_keys = set(before_issues)
+
+    after_keys = set(after_issues)
+
+    resolved = before_keys - after_keys
+
+    introduced = after_keys - before_keys
+
+    remaining = before_keys & after_keys
+
+    return {
+        "resolved_issues": {
+            phrase: before_issues[phrase]
+            for phrase in sorted(resolved)
+        },
+        "new_issues": {
+            phrase: after_issues[phrase]
+            for phrase in sorted(introduced)
+        },
+        "remaining_issues": {
+            phrase: {
+                "before": before_issues[phrase],
+                "after": after_issues[phrase]
+            }
+            for phrase in sorted(remaining)
+        },
+        "before_count": len(before_issues),
+        "after_count": len(after_issues)
+    }
